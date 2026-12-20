@@ -359,10 +359,27 @@ export const SpotifyMusicDisc = forwardRef<SpotifyMusicDiscHandle, SpotifyMusicD
 
           {/* Centered disc-only toggle when collapsed; full vinyl dock when expanded */}
           <div
-            className={`relative flex items-center ${
-              expanded ? "gap-3 px-3.5 py-2.5 sm:px-4" : "justify-center pb-1"
+            className={`relative flex ${
+              expanded
+                ? "items-center gap-3 px-3.5 py-2.5 sm:px-4"
+                : "flex-col items-center justify-center gap-1.5 pb-1"
             }`}
           >
+            {!expanded && !isPlaying ? (
+              <button
+                type="button"
+                onClick={handleDiscClick}
+                className="rounded-full border px-3 py-1 text-[11px] font-medium shadow-sm transition-opacity hover:opacity-85"
+                style={{
+                  backgroundColor: "var(--card-paper)",
+                  borderColor: "var(--card-line)",
+                  color: "var(--card-ink)",
+                }}
+              >
+                Tap the disc for our song
+              </button>
+            ) : null}
+
             <div className="relative">
               {isPlaying ? (
                 <div aria-hidden="true" className="pointer-events-none absolute inset-0 z-20">
