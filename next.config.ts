@@ -9,7 +9,7 @@ const cspDirectives = [
   "img-src 'self' data: blob: https://*.convex.cloud https://sa-fleur-boutique.vercel.app https://i.scdn.co https://*.scdn.co https://*.spotifycdn.com",
   "font-src 'self' data:",
   "connect-src 'self' https://*.convex.cloud wss://*.convex.cloud https://open.spotify.com https://embed-cdn.spotifycdn.com https://*.spotifycdn.com",
-  "frame-src https://open.spotify.com",
+  "frame-src https://open.spotify.com https://*.spotify.com",
   "frame-ancestors 'none'",
   "base-uri 'self'",
   "form-action 'self'",

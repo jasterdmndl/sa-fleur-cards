@@ -90,7 +90,7 @@ function loadSpotifyIframeApi(): Promise<SpotifyIFrameAPI> {
         spotifyApiPromise = null;
         reject(new Error("Failed to load Spotify IFrame API"));
       };
-      document.body.appendChild(script);
+      document.head.appendChild(script);
     }
   });
 
@@ -133,7 +133,13 @@ export const SpotifyMusicDisc = forwardRef<SpotifyMusicDiscHandle, SpotifyMusicD
     useImperativeHandle(ref, () => ({
       playFromUserGesture(options) {
         if (isPlayingRef.current) return;
-        if (controllerRef.current && isReadyRef.current) {
+        if (useDirectFallback) {
+        setExpanded(true);
+        setDrawerOpen(true);
+        return;
+      }
+
+      if (controllerRef.current && isReadyRef.current) {
           try {
             controllerRef.current.play();
             if (options?.expandIfBlocked) {
@@ -159,6 +165,13 @@ export const SpotifyMusicDisc = forwardRef<SpotifyMusicDiscHandle, SpotifyMusicD
       setUseDirectFallback(false);
       setPlayerReady(false);
 
+      // Never leave the player blank forever if Spotify's IFrame API loader stalls.
+      const fallbackTimer = window.setTimeout(() => {
+        if (!cancelled && !isReadyRef.current) {
+          setUseDirectFallback(true);
+        }
+      }, 4500);
+
       loadSpotifyIframeApi()
         .then((api) => {
           if (cancelled || !embedHostRef.current) return;
@@ -180,6 +193,7 @@ export const SpotifyMusicDisc = forwardRef<SpotifyMusicDiscHandle, SpotifyMusicD
 
               controller.addListener?.("ready", () => {
                 if (cancelled) return;
+                window.clearTimeout(fallbackTimer);
                 isReadyRef.current = true;
                 setPlayerReady(true);
 
@@ -205,12 +219,14 @@ export const SpotifyMusicDisc = forwardRef<SpotifyMusicDiscHandle, SpotifyMusicD
         })
         .catch(() => {
           if (!cancelled) {
+            window.clearTimeout(fallbackTimer);
             setUseDirectFallback(true);
           }
         });
 
       return () => {
         cancelled = true;
+        window.clearTimeout(fallbackTimer);
         isReadyRef.current = false;
         if (verifyTimerRef.current) {
           window.clearTimeout(verifyTimerRef.current);
@@ -229,7 +245,13 @@ export const SpotifyMusicDisc = forwardRef<SpotifyMusicDiscHandle, SpotifyMusicD
       if (!expanded) {
         setExpanded(true);
         setDrawerOpen(true);
-        if (controllerRef.current && isReadyRef.current) {
+        if (useDirectFallback) {
+        setExpanded(true);
+        setDrawerOpen(true);
+        return;
+      }
+
+      if (controllerRef.current && isReadyRef.current) {
           try {
             if (isPlayingRef.current) {
               controllerRef.current.togglePlay();
@@ -243,6 +265,12 @@ export const SpotifyMusicDisc = forwardRef<SpotifyMusicDiscHandle, SpotifyMusicD
         } else {
           pendingPlayRef.current = true;
         }
+        return;
+      }
+
+      if (useDirectFallback) {
+        setExpanded(true);
+        setDrawerOpen(true);
         return;
       }
 
