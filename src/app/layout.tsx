@@ -59,6 +59,8 @@ export default function RootLayout({
   return (
     <html lang="en" suppressHydrationWarning className={`${playfair.variable} ${inter.variable}`}>
       <head>
+        <link rel="preconnect" href="https://open.spotify.com" />
+        <link rel="preconnect" href="https://embed-cdn.spotifycdn.com" />
         <script dangerouslySetInnerHTML={{ __html: themeInitScript }} />
       </head>
       <body className="min-h-screen antialiased">{children}</body>

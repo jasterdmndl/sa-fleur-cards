@@ -170,7 +170,7 @@ export const SpotifyMusicDisc = forwardRef<SpotifyMusicDiscHandle, SpotifyMusicD
         if (!cancelled && !isReadyRef.current) {
           setUseDirectFallback(true);
         }
-      }, 8000);
+      }, 15000);
 
       // Keep the vinyl disc spinning even when using the direct Spotify iframe fallback.
       function handleSpotifyMessage(event: MessageEvent) {
@@ -264,28 +264,16 @@ export const SpotifyMusicDisc = forwardRef<SpotifyMusicDiscHandle, SpotifyMusicD
     if (!parsed) return null;
 
     function handleDiscClick() {
-      if (!expanded) {
-        setExpanded(true);
-        setDrawerOpen(true);
-        if (useDirectFallback) {
-        setExpanded(true);
-        setDrawerOpen(true);
-        return;
-      }
-
       if (controllerRef.current && isReadyRef.current) {
-          try {
-            if (isPlayingRef.current) {
-              controllerRef.current.togglePlay();
-            } else {
-              controllerRef.current.play();
-              scheduleAutoExpandIfBlocked();
-            }
-          } catch {
-            // Drawer is open for direct one-tap play inside Spotify.
+        try {
+          const wasPlaying = isPlayingRef.current;
+          controllerRef.current.togglePlay();
+          if (!wasPlaying) {
+            scheduleAutoExpandIfBlocked();
           }
-        } else {
-          pendingPlayRef.current = true;
+        } catch {
+          setExpanded(true);
+          setDrawerOpen(true);
         }
         return;
       }
@@ -296,19 +284,7 @@ export const SpotifyMusicDisc = forwardRef<SpotifyMusicDiscHandle, SpotifyMusicD
         return;
       }
 
-      if (controllerRef.current && isReadyRef.current) {
-        try {
-          controllerRef.current.togglePlay();
-          if (!isPlayingRef.current) {
-            scheduleAutoExpandIfBlocked();
-          }
-        } catch {
-          setDrawerOpen(true);
-        }
-      } else {
-        pendingPlayRef.current = true;
-        setDrawerOpen(true);
-      }
+      pendingPlayRef.current = true;
     }
 
     function handleCollapse() {
@@ -397,10 +373,14 @@ export const SpotifyMusicDisc = forwardRef<SpotifyMusicDiscHandle, SpotifyMusicD
                 style={{
                   backgroundColor: "var(--card-paper)",
                   borderColor: "var(--card-line)",
-                  color: "var(--card-ink)",
+                  color: !playerReady && !useDirectFallback ? "var(--card-accent)" : "var(--card-ink)",
                 }}
               >
-                Tap the disc for our song
+                {useDirectFallback
+                  ? "Tap to open Spotify player"
+                  : playerReady
+                    ? "Song ready · tap disc"
+                    : "Tuning your song…"}
               </button>
             ) : null}
 
@@ -452,7 +432,11 @@ export const SpotifyMusicDisc = forwardRef<SpotifyMusicDiscHandle, SpotifyMusicD
                 <span
                   aria-hidden="true"
                   className={`pointer-events-none absolute -inset-1.5 rounded-full border-2 transition-opacity duration-500 ${
-                    isPlaying ? "disc-glow opacity-80" : "opacity-0"
+                    isPlaying
+                      ? "disc-glow opacity-80"
+                      : !playerReady && !useDirectFallback
+                        ? "animate-pulse opacity-45"
+                        : "opacity-0"
                   }`}
                   style={{ borderColor: "var(--card-accent)" }}
                 />
