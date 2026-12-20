@@ -170,7 +170,27 @@ export const SpotifyMusicDisc = forwardRef<SpotifyMusicDiscHandle, SpotifyMusicD
         if (!cancelled && !isReadyRef.current) {
           setUseDirectFallback(true);
         }
-      }, 4500);
+      }, 8000);
+
+      // Keep the vinyl disc spinning even when using the direct Spotify iframe fallback.
+      function handleSpotifyMessage(event: MessageEvent) {
+        if (event.origin !== "https://open.spotify.com") return;
+        const msg = event.data as
+          | {
+              type?: string;
+              payload?: { isPaused?: boolean };
+              data?: { isPaused?: boolean };
+            }
+          | null
+          | undefined;
+        if (msg?.type === "playback_update") {
+          const paused = msg.payload?.isPaused ?? msg.data?.isPaused;
+          if (typeof paused === "boolean") {
+            setPlayingState(!paused);
+          }
+        }
+      }
+      window.addEventListener("message", handleSpotifyMessage);
 
       loadSpotifyIframeApi()
         .then((api) => {
@@ -195,6 +215,7 @@ export const SpotifyMusicDisc = forwardRef<SpotifyMusicDiscHandle, SpotifyMusicD
                 if (cancelled) return;
                 window.clearTimeout(fallbackTimer);
                 isReadyRef.current = true;
+                setUseDirectFallback(false);
                 setPlayerReady(true);
 
                 if ((autoPlayOnLoad || pendingPlayRef.current) && !isPlayingRef.current) {
@@ -227,6 +248,7 @@ export const SpotifyMusicDisc = forwardRef<SpotifyMusicDiscHandle, SpotifyMusicD
       return () => {
         cancelled = true;
         window.clearTimeout(fallbackTimer);
+        window.removeEventListener("message", handleSpotifyMessage);
         isReadyRef.current = false;
         if (verifyTimerRef.current) {
           window.clearTimeout(verifyTimerRef.current);
@@ -343,9 +365,11 @@ export const SpotifyMusicDisc = forwardRef<SpotifyMusicDiscHandle, SpotifyMusicD
                   loading="eager"
                   className="block h-[80px] w-full border-0"
                 />
-              ) : (
-                <div ref={embedHostRef} className="h-[80px] w-full" />
-              )}
+              ) : null}
+              <div
+                ref={embedHostRef}
+                className={useDirectFallback ? "hidden" : "h-[80px] w-full"}
+              />
             </div>
             {showEmbedTray ? (
               <p
