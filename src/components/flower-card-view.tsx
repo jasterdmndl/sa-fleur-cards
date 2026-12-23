@@ -196,7 +196,7 @@ export function FlowerCardView({
 
               <span
                 aria-hidden="true"
-                className="poetic-rise relative z-10 -mt-2 flex h-10 w-10 items-center justify-center rounded-full border border-[#a8841f] bg-[radial-gradient(circle_at_32%_28%,#f2d87f_0%,#d4af37_48%,#9f7b18_100%)] font-[family-name:var(--font-heading)] text-[10px] font-bold tracking-wider text-[#241c05] shadow-[0_8px_20px_rgba(138,109,20,0.28)]"
+                className="poetic-rise relative z-10 mt-1 flex h-10 w-10 items-center justify-center rounded-full border border-[#a8841f] bg-[radial-gradient(circle_at_32%_28%,#f2d87f_0%,#d4af37_48%,#9f7b18_100%)] font-[family-name:var(--font-heading)] text-[10px] font-bold tracking-wider text-[#241c05] shadow-[0_8px_20px_rgba(138,109,20,0.28)]"
                 style={{ animationDelay: "180ms" }}
               >
                 {monogram}
